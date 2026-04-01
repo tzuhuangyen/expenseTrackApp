@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>💜 紫色可愛記帳本 (Google Sheets)</title>
+
+    <script>
+      window.onGisLoaded = function () {
+        console.log('Google GIS 載入成功！');
+        window.gisReady = true;
+        // 檢查 app.js 是否已經定義了 initGisClient
+        if (typeof window.initGisClient === 'function') {
+          window.initGisClient();
+        }
+      };
+    </script>
+
+    <script
+      src="https://accounts.google.com/gsi/client"
+      async
+      defer
+      onload="onGisLoaded()"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --primary-purple: #6c5ce7;
+        --light-purple: #a29bfe;
+        --bg-purple: #f8f7ff;
+        --dark-purple: #4834d4;
+        --text-color: #2d3436;
+        --success: #00b894;
+        --danger: #d63031;
+      }
+      body {
+        background-color: var(--bg-purple);
+        color: var(--text-color);
+        font-family: sans-serif;
+        margin: 0;
+        padding: 10px;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 2px dashed var(--light-purple);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 25px rgba(108, 92, 231, 0.1);
+        margin-bottom: 20px;
+      }
+      .main-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+      }
+      .full-width {
+        grid-column: 1 / -1;
+      }
+      .btn {
+        border-radius: 50px;
+        padding: 10px 24px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .btn.primary {
+        background: linear-gradient(
+          135deg,
+          var(--light-purple),
+          var(--primary-purple)
+        );
+        color: white;
+      }
+      .btn:disabled {
+        background: #dfe6e9;
+        color: #b2bec3;
+        cursor: not-allowed;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        box-sizing: border-box;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        text-align: center;
+      }
+      .big {
+        font-size: 1.4rem;
+        font-weight: bold;
+      }
+      .chart-container {
+        height: 250px;
+      }
+      .tableWrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+      }
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        text-align: left;
+      }
+      .income-tag {
+        color: var(--success);
+        font-weight: bold;
+      }
+      .expense-tag {
+        color: var(--danger);
+        font-weight: bold;
+      }
+      .status {
+        padding: 10px;
+        border-radius: 10px;
+        display: none;
+        margin-top: 10px;
+      }
+      .status.success {
+        display: block;
+        background: #e6fffa;
+        color: var(--success);
+      }
+      .status.error {
+        display: block;
+        background: #fff5f5;
+        color: var(--danger);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="container">
+      <h1>💜 紫色可愛記帳本</h1>
+      <div>
+        <button id="btnSignIn" class="btn primary" disabled>
+          🔑 登入 Google
+        </button>
+        <button id="btnSignOut" class="btn" style="display: none">
+          👋 登出
+        </button>
+      </div>
+    </header>
+
+    <main class="container main-grid">
+      <section class="card">
+        <h2>✏️ 新增記帳</h2>
+        <form id="recordForm">
+          <div style="display: flex; gap: 10px">
+            <div class="form-group" style="flex: 1">
+              <label>日期</label><input id="fDate" type="date" required />
+            </div>
+            <div class="form-group" style="flex: 1">
+              <label>類型</label
+              ><select id="fType">
+                <option value="支出">支出</option>
+                <option value="收入">收入</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <div class="form-group" style="flex: 1">
+              <label>分類</label
+              ><select id="fCategory"></select>
+            </div>
+            <div class="form-group" style="flex: 1">
+              <label>方式</label
+              ><select id="fPayment"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>金額</label><input id="fAmount" type="number" required />
+          </div>
+          <div class="form-group">
+            <label>說明</label><input id="fDescription" type="text" required />
+          </div>
+          <button id="btnSubmit" class="btn primary" type="submit" disabled>
+            ➕ 記一筆
+          </button>
+          <div id="status"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h2>📊 每月概覽</h2>
+          <input id="monthPicker" type="month" disabled />
+        </div>
+        <div class="stats">
+          <div>
+            <small>總收入</small>
+            <div id="sumIncome" class="big">0</div>
+          </div>
+          <div>
+            <small>總支出</small>
+            <div id="sumExpense" class="big">0</div>
+          </div>
+          <div>
+            <small>結餘</small>
+            <div id="sumNet" class="big">0</div>
+          </div>
+        </div>
+        <div class="chart-container"><canvas id="expenseChart"></canvas></div>
+      </section>
+
+      <section class="card full-width">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h2>📑 本月明細</h2>
+          <button id="btnRefresh" class="btn" disabled>🔄 刷新</button>
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>類型</th>
+                <th>分類</th>
+                <th>金額</th>
+                <th>說明</th>
+                <th>方式</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

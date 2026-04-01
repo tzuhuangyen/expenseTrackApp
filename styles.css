@@ -1,0 +1,161 @@
+/* 定義紫色系變數 */
+:root {
+  --primary-purple: #6c5ce7;
+  --light-purple: #a29bfe;
+  --bg-purple: #f8f7ff;
+  --dark-purple: #4834d4;
+  --accent-pink: #efb1ff;
+  --text-color: #2d3436;
+  --border-radius: 16px;
+  --row-even: #ffffff;
+  --row-odd: #f3f0ff; /* 淺紫色交錯感 */
+}
+
+body {
+  background-color: var(--bg-purple);
+  color: var(--text-color);
+  font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--dark-purple);
+}
+
+/* 卡片設計 */
+.card {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 24px;
+  box-shadow: 0 8px 20px rgba(108, 92, 231, 0.1);
+  margin-bottom: 20px;
+  border: 1px solid rgba(162, 155, 254, 0.3);
+}
+
+/* 按鈕樣式 */
+.btn {
+  border-radius: 12px;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.btn.primary {
+  background: var(--primary-purple);
+  color: white;
+}
+
+.btn.primary:hover {
+  background: var(--dark-purple);
+  transform: translateY(-2px);
+}
+
+.btn:disabled {
+  background: #dfe6e9;
+  cursor: not-allowed;
+}
+
+/* 表格與明細 */
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.table th {
+  background-color: var(--primary-purple);
+  color: white;
+  padding: 12px;
+  text-align: left;
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+/* 一深一淺交錯色 */
+.table tbody tr:nth-child(odd) {
+  background-color: var(--row-odd);
+}
+.table tbody tr:nth-child(even) {
+  background-color: var(--row-even);
+}
+
+/* 分類圖示 */
+.cat-icon {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 1.2rem;
+}
+
+/* 統計條 */
+.barRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+.bar {
+  flex-grow: 1;
+  background: #eee;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar div {
+  background: linear-gradient(
+    90deg,
+    var(--light-purple),
+    var(--primary-purple)
+  );
+  height: 100%;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.big {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--primary-purple);
+}
+
+/* 表單佈局 */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin-top: 5px;
+}
